@@ -111,7 +111,7 @@ class fvMeshDistributeAddPatch
             template<class T, class Mesh>
             void saveBoundaryFields
             (
-                PtrList<FieldField<fvsPatchField, T>>& bflds
+                PtrList<FieldField<Field, T>>& bflds
             ) const;
 
             //- Map boundary fields
@@ -119,7 +119,7 @@ class fvMeshDistributeAddPatch
             void mapBoundaryFields
             (
                 const mapPolyMesh& map,
-                const PtrList<FieldField<fvsPatchField, T>>& oldBflds
+                const PtrList<FieldField<Field, T>>& oldBflds
             );
 
             //- Save internal fields of surfaceFields

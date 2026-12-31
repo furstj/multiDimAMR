@@ -58,7 +58,7 @@ void Foam::fvMeshDistributeAddPatch::printFieldInfo(const fvMesh& mesh)
 template<class T, class Mesh>
 void Foam::fvMeshDistributeAddPatch::saveBoundaryFields
 (
-    PtrList<FieldField<fvsPatchField, T>>& bflds
+    PtrList<FieldField<Field, T>>& bflds
 ) const
 {
     // Save whole boundary field
@@ -78,7 +78,16 @@ void Foam::fvMeshDistributeAddPatch::saveBoundaryFields
     {
         const fldType& fld = *iter();
 
-        bflds.set(i, fld.boundaryField().clone().ptr());
+        // Copy patch values into plain Fields
+        // (cloning fvsPatchFields is not supported anymore)
+        PtrList<Field<T>> values(fld.boundaryField().size());
+
+        forAll(fld.boundaryField(), patchi)
+        {
+            values.set(patchi, new Field<T>(fld.boundaryField()[patchi]));
+        }
+
+        bflds.set(i, new FieldField<Field, T>(values));
 
         i++;
     }
@@ -89,7 +98,7 @@ template<class T, class Mesh>
 void Foam::fvMeshDistributeAddPatch::mapBoundaryFields
 (
     const mapPolyMesh& map,
-    const PtrList<FieldField<fvsPatchField, T>>& oldBflds
+    const PtrList<FieldField<Field, T>>& oldBflds
 )
 {
     // Map boundary field
@@ -117,7 +126,7 @@ void Foam::fvMeshDistributeAddPatch::mapBoundaryFields
         fldType& fld = *iter();
         typename fldType::Boundary& bfld = fld.boundaryFieldRef();
 
-        const FieldField<fvsPatchField, T>& oldBfld = oldBflds[fieldi++];
+        const FieldField<Field, T>& oldBfld = oldBflds[fieldi++];
 
         // Pull from old boundary field into bfld.
 
@@ -167,7 +176,7 @@ void Foam::fvMeshDistributeAddPatch::saveInternalFields
     {
         const fldType& fld = *iter();
 
-        iflds.set(i, fld.primitiveField().clone());
+        iflds.set(i, new Field<T>(fld.primitiveField()));
 
         i++;
     }

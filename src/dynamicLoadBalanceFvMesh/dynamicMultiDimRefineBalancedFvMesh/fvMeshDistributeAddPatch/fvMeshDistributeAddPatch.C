@@ -548,15 +548,15 @@ Foam::autoPtr<Foam::mapPolyMesh> Foam::fvMeshDistributeAddPatch::repatch
     // is currently not supported by updateMesh.
 
     // Store boundary fields (we only do this for surfaceFields)
-    PtrList<FieldField<fvsPatchField, scalar>> sFlds;
+    PtrList<FieldField<Field, scalar>> sFlds;
     saveBoundaryFields<scalar, surfaceMesh>(sFlds);
-    PtrList<FieldField<fvsPatchField, vector>> vFlds;
+    PtrList<FieldField<Field, vector>> vFlds;
     saveBoundaryFields<vector, surfaceMesh>(vFlds);
-    PtrList<FieldField<fvsPatchField, sphericalTensor>> sptFlds;
+    PtrList<FieldField<Field, sphericalTensor>> sptFlds;
     saveBoundaryFields<sphericalTensor, surfaceMesh>(sptFlds);
-    PtrList<FieldField<fvsPatchField, symmTensor>> sytFlds;
+    PtrList<FieldField<Field, symmTensor>> sytFlds;
     saveBoundaryFields<symmTensor, surfaceMesh>(sytFlds);
-    PtrList<FieldField<fvsPatchField, tensor>> tFlds;
+    PtrList<FieldField<Field, tensor>> tFlds;
     saveBoundaryFields<tensor, surfaceMesh>(tFlds);
 
     // Change the mesh (no inflation). Note: parallel comms allowed.
@@ -1479,7 +1479,7 @@ void Foam::fvMeshDistributeAddPatch::sendMesh
     // Send
     toDomain
         << mesh.points()
-        << CompactListList<label, face>(mesh.faces())
+        << CompactListList<label>::pack<face>(mesh.faces())
         << mesh.faceOwner()
         << mesh.faceNeighbour()
         << mesh.boundaryMesh()
@@ -1521,7 +1521,7 @@ Foam::autoPtr<Foam::fvMesh> Foam::fvMeshDistributeAddPatch::receiveMesh
 )
 {
     pointField domainPoints(fromNbr);
-    faceList domainFaces = CompactListList<label, face>(fromNbr)();
+    faceList domainFaces = CompactListList<label>(fromNbr).unpack<face>();
     labelList domainAllOwner(fromNbr);
     labelList domainAllNeighbour(fromNbr);
     PtrList<entry> patchEntries(fromNbr);
@@ -2755,7 +2755,6 @@ Foam::autoPtr<Foam::mapDistributePolyMesh> Foam::fvMeshDistributeAddPatch::distr
     // Change patches. Since this might change ordering of coupled faces
     // we also need to adapt our constructMaps.
     repatch(newPatchID, constructFaceMap);
-
 
     // remove temperorary calculated patches
     fvMeshTools::removeEmptyPatches
