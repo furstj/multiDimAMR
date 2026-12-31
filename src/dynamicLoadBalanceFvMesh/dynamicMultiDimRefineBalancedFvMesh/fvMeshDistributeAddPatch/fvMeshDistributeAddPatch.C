@@ -43,6 +43,7 @@ License
 #include "labelPairHashes.H"
 #include "ListOps.H"
 #include "globalIndex.H"
+#include "mappedPatchBase.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -2792,6 +2793,47 @@ Foam::autoPtr<Foam::mapDistributePolyMesh> Foam::fvMeshDistributeAddPatch::distr
 
 
     mesh_.setInstance(mesh_.time().timeName());
+
+
+    // The mesh has been completely rebuilt (points, faces, patches replaced)
+    // without a final polyMesh::updateMesh(). Notify the patches so
+    // topology-dependent caches (mappedPatchBase, AMI, ...) are cleared.
+    const_cast<polyBoundaryMesh&>(mesh_.boundaryMesh()).updateMesh();
+
+
+    // The sample region (this mesh) has changed topology. Mapped patches
+    // on other region meshes (e.g. other CHT regions) cache a
+    // mapDistribute onto patches of this mesh; the geometry-based
+    // upToDate() check does not see redistribution so reset their
+    // mapping explicitly.
+    {
+        const objectRegistry& runDb = mesh_.time();
+
+        for (regIOobject* rio : runDb)
+        {
+            fvMesh* other = rio ? dynamic_cast<fvMesh*>(rio) : nullptr;
+
+            if (!other || other == static_cast<fvMesh*>(&mesh_))
+            {
+                continue;
+            }
+
+            polyBoundaryMesh& nbrPatches =
+                const_cast<polyBoundaryMesh&>(other->boundaryMesh());
+
+            forAll(nbrPatches, patchi)
+            {
+                if
+                (
+                    mappedPatchBase* mpb =
+                        dynamic_cast<mappedPatchBase*>(&nbrPatches[patchi])
+                )
+                {
+                    mpb->clearOut();
+                }
+            }
+        }
+    }
 
 
     // Print a bit
