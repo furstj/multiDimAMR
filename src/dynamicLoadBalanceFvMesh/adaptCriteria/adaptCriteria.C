@@ -67,26 +67,20 @@ Foam::autoPtr<Foam::adaptCriteria> Foam::adaptCriteria::New
     const word adaptCriteriaTypeName(dict.lookup("type"));
     Info<< "Creating adaptCriteria " << adaptCriteriaTypeName << endl;
 
-    dictionaryConstructorTable::iterator cstrIter =
-        dictionaryConstructorTablePtr_->find(adaptCriteriaTypeName);
+    dictionaryConstructorPtr ctor =
+        dictionaryConstructorTable(adaptCriteriaTypeName);
 
-    if (cstrIter == dictionaryConstructorTablePtr_->end())
+    if (!ctor)
     {
-        FatalErrorIn
-            (
-            "adaptCriteria::adaptCriteria::New\n"
-            "(\n"
-            "    const fvMesh& mesh,\n"
-            "    const dictionary& dict\n"
-            ")"
-            )   << "Unknown adaptCriteria type "
-                << adaptCriteriaTypeName << endl << endl
-                << "Valid adaptCriteria types are :" << endl
-                << dictionaryConstructorTablePtr_->toc()
-                << exit(FatalError);
+        FatalErrorInFunction
+            << "Unknown adaptCriteria type "
+            << adaptCriteriaTypeName << nl << nl
+            << "Valid adaptCriteria types are :" << nl
+            << dictionaryConstructorTablePtr_->sortedToc()
+            << exit(FatalError);
     }
 
-    return autoPtr<adaptCriteria>(cstrIter()(mesh, dict));
+    return autoPtr<adaptCriteria>(ctor(mesh, dict));
 }
 
 
