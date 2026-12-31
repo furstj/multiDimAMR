@@ -37,6 +37,7 @@ EXE_LIBS = \
     -lcompressibleTurbulenceModels \
     -lmeshTools \
     -lfiniteVolume \
+    -lthermoTools \
     -lradiationModels \
     -lfvOptions \
     -lregionModels \
