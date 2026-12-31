@@ -595,7 +595,7 @@ Foam::dynamicMultiDimRefineFvMesh::unrefine
             forAllConstIters(faceToSplitPoint, iter)
             {
                 const label oldFacei = iter.key();
-                const label oldPointi = iter.object();
+                const label oldPointi = iter.val();
 
                 if (reversePointMap[oldPointi] < 0)
                 {
@@ -1276,10 +1276,8 @@ bool Foam::dynamicMultiDimRefineFvMesh::update()
 
 bool Foam::dynamicMultiDimRefineFvMesh::writeObject
 (
-    IOstream::streamFormat fmt,
-    IOstream::versionNumber ver,
-    IOstream::compressionType cmp,
-    const bool valid
+    IOstreamOption streamOpt,
+    const bool writeOnProc
 ) const
 {
     // Force refinement data to go to the current time directory.
@@ -1287,8 +1285,8 @@ bool Foam::dynamicMultiDimRefineFvMesh::writeObject
 
     bool writeOk =
     (
-        dynamicFvMesh::writeObject(fmt, ver, cmp, valid)
-     && meshCutter_->write(valid)
+        dynamicFvMesh::writeObject(streamOpt, writeOnProc)
+     && meshCutter_->write(writeOnProc)
     );
 
     if (dumpLevel_)
