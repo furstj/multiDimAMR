@@ -1,6 +1,21 @@
 #!/bin/sh
 cd ${0%/*} || exit 1
 
+# Ensure MPI settings are loaded (WM_MPLIB=USERMPI): without MPI_ARCH_PATH
+# wmake would silently build serial-only applications/libraries.
+if [ -n "$WM_PROJECT_DIR" ] && [ -z "$MPI_ARCH_PATH" ]
+then
+    for mpiCfg in "$WM_PROJECT_DIR/etc/config.sh/mpi-user" \
+                  "$WM_PROJECT_DIR/etc/config.sh/mpi"
+    do
+        if [ -r "$mpiCfg" ]
+        then
+            . "$mpiCfg"
+            break
+        fi
+    done
+fi
+
 wmake libso src/dynamicLoadBalanceFvMesh
 wmake solver/chtMultiRegionDyMFoam
 wmake utilities/testUpdate
