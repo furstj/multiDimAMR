@@ -29,6 +29,10 @@ Description
     if a given (scalar) field is between lowerBound and upperBound, cell will
     be marked for refinement.
 
+    Unrefinement uses separate bounds unrefineLower/unrefineUpper (default:
+    lowerBound/upperBound) to implement hysteresis: e.g. refine where the
+    field exceeds 100 but only unrefine where it dropped below 10.
+
 SourceFiles
     fieldBounds.C
 
@@ -70,6 +74,12 @@ class fieldBounds
 
         //- layers to extend the refinementregion
         scalar nLayer_;
+
+        //- Lower bound for unrefinement (hysteresis, default lowerBound_)
+        scalar unrefineLower_;
+
+        //- Upper bound for unrefinement (hysteresis, default upperBound_)
+        scalar unrefineUpper_;
 
 
     // Private Member Functions

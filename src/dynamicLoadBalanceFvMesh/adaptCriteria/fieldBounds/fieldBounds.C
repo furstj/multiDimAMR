@@ -60,7 +60,15 @@ Foam::fieldBounds::fieldBounds
     fieldName_(coeffDict().lookup("fieldName")),
     lowerBound_(coeffDict().get<scalar>("lowerBound")),
     upperBound_(coeffDict().get<scalar>("upperBound")),
-    nLayer_(coeffDict().lookupOrDefault<scalar>("nLayer",0))
+    nLayer_(coeffDict().lookupOrDefault<scalar>("nLayer",0)),
+    unrefineLower_
+    (
+        coeffDict().lookupOrDefault<scalar>("unrefineLower", lowerBound_)
+    ),
+    unrefineUpper_
+    (
+        coeffDict().lookupOrDefault<scalar>("unrefineUpper", upperBound_)
+    )
 {}
 
 
@@ -186,8 +194,8 @@ Foam::fieldBounds::unrefinementPointCandidates() const
             // all cells need to fullfill this criteria
             if
             (
-                !(pointValue > upperBound_
-                || pointValue < lowerBound_
+                !(pointValue > unrefineUpper_
+                || pointValue < unrefineLower_
                 || curCellLevel[celli] > maxCellLevel_)
             )
             {

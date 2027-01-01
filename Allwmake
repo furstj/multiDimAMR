@@ -18,4 +18,5 @@ fi
 
 wmake libso src/dynamicLoadBalanceFvMesh
 wmake solver/chtMultiRegionDyMFoam
+wmake solver/rhoSimpleDyMFoam
 wmake utilities/testUpdate

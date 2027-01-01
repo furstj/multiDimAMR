@@ -11,6 +11,8 @@ $(hexRef)/hexRef4Axi/hexRef4Axi.C
 
 adaptCriteria/adaptCriteria.C
 adaptCriteria/fieldBounds/fieldBounds.C
+adaptCriteria/fieldGradient/fieldGradient.C
+adaptCriteria/wallDistance/wallDistance.C
 adaptCriteria/geometric/geometric.C
 adaptCriteria/composedAdaptCriteria/composedAdaptCriteria.C
 
